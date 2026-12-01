@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% load conselho_extras %}
+{% block titulo %}Relatório · {{ turma.nome }}{% endblock %}
+{% block conteudo %}
+<nav aria-label="breadcrumb" class="d-print-none">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="{% url 'conselho:coordenacao_painel' %}?periodo={{ periodo.pk }}">Painel {{ periodo }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ turma.nome }}</li>
+  </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <div class="small text-body-secondary">Relatório do pré-conselho · {{ periodo }}</div>
+    <h1 class="h3 mb-1">{{ turma.nome }}</h1>
+    <div class="text-body-secondary">{{ turma.curso }} · {{ turma.get_regime_display }}</div>
+    <div class="mt-2">
+      {% if ficha %}{% badge_situacao ficha.status %}{% else %}{% badge_situacao 'nao_iniciada' %}{% endif %}
+      {% if ficha.enviada %}<span class="small text-body-secondary ms-1">em {{ ficha.enviada_em|date:"d/m/Y H:i" }} por {{ ficha.enviada_por }}</span>{% endif %}
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2 d-print-none">
+    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+      <i class="bi bi-printer me-1"></i>Imprimir / PDF
+    </button>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'conselho:exportar_turma_xlsx' periodo.pk turma.pk %}">
+      <i class="bi bi-file-earmark-excel me-1"></i>Excel
+    </a>
+    {% if ficha %}
+      <a class="btn btn-outline-secondary btn-sm" href="{% url 'conselho:exportar_turma_txt' periodo.pk turma.pk %}"
+         title="O arquivo TXT guardado no banco; abre no Excel ou no Bloco de Notas">
+        <i class="bi bi-filetype-txt me-1"></i>TXT
+      </a>
+    {% endif %}
+    {% if ficha.enviada %}
+      <form method="post" action="{% url 'conselho:reabrir_ficha' periodo.pk turma.pk %}"
+            onsubmit="return confirm('Reabrir a ficha para os líderes corrigirem?');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-unlock me-1"></i>Reabrir ficha</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if not tem_professores %}
+  <div class="alert alert-danger small d-print-none">
+    Nenhum professor cadastrado para esta turma em {{ periodo }}: o líder só consegue escolher “Geral da turma”.
+    <a href="{% url 'admin:conselho_vinculo_add' %}?periodo={{ periodo.pk }}&amp;turma={{ turma.pk }}">Cadastrar professores da turma</a>.
+  </div>
+{% endif %}
+
+<h2 class="h5 mt-4 mb-3"><i class="bi bi-list-check me-2 text-if"></i>Problemas apontados pela turma</h2>
+{% if not ficha %}
+  <div class="alert alert-secondary">Os líderes desta turma ainda não começaram a ficha.</div>
+{% else %}
+  {% if not ficha.enviada %}
+    <div class="alert alert-warning small">
+      <i class="bi bi-pencil me-1"></i>Esta ficha ainda é um <strong>rascunho</strong>: os problemas podem mudar até o envio.
+    </div>
+  {% endif %}
+  {% include 'conselho/_problemas.html' %}
+  {% if problemas %}
+    <p class="small text-body-secondary mt-2 d-print-none">
+      <i class="bi bi-info-circle me-1"></i>Cada professor vê, no painel dele, só os problemas sobre ele e os gerais da turma.
+    </p>
+  {% endif %}
+{% endif %}
+
+<h2 class="h5 mt-4 mb-3" id="reuniao"><i class="bi bi-journal-check me-2 text-if"></i>Reunião do conselho</h2>
+
+{# Versão para impressão #}
+<div class="card mb-3 d-none d-print-block">
+  <div class="card-body">
+    {% if reuniao %}
+      <p class="mb-1"><strong>Data:</strong> {{ reuniao.data|date:"d/m/Y"|default:"—" }}</p>
+      <p class="mb-1"><strong>Participantes:</strong> {{ reuniao.participantes|default:"—"|linebreaksbr }}</p>
+      <p class="mb-1"><strong>Observações:</strong><br>{{ reuniao.observacoes|default:"—"|linebreaksbr }}</p>
+      <p class="mb-0"><strong>Encaminhamentos:</strong><br>{{ reuniao.encaminhamentos|default:"—"|linebreaksbr }}</p>
+    {% else %}
+      <p class="mb-0 text-body-secondary">Reunião ainda não registrada.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card shadow-sm d-print-none">
+  <div class="card-body">
+    {% if reuniao %}
+      <p class="small text-body-secondary">Última atualização em {{ reuniao.atualizada_em|date:"d/m/Y H:i" }}{% if reuniao.registrada_por %} por {{ reuniao.registrada_por }}{% endif %}.</p>
+    {% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="row">
+        <div class="col-md-4">{% include '_campo.html' with campo=form_reuniao.data %}</div>
+        <div class="col-md-8">{% include '_campo.html' with campo=form_reuniao.participantes %}</div>
+      </div>
+      {% include '_campo.html' with campo=form_reuniao.observacoes %}
+      {% include '_campo.html' with campo=form_reuniao.encaminhamentos %}
+      <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Salvar registro da reunião</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

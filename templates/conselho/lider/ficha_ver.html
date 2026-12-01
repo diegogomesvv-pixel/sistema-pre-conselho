@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% load conselho_extras %}
+{% block titulo %}Ficha · {{ turma.nome }}{% endblock %}
+{% block conteudo %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="{% url 'conselho:lider_painel' %}">Minha turma</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Ficha {{ periodo }}</li>
+  </ol>
+</nav>
+
+<h1 class="h3 mb-1">Ficha do pré-conselho</h1>
+<div class="text-body-secondary mb-2">{{ turma.nome }} · {{ turma.curso }} · {{ periodo }}</div>
+<div class="mb-4">
+  {% badge_situacao ficha.status %}
+  {% if ficha.enviada %}
+    <span class="small text-body-secondary ms-1">em {{ ficha.enviada_em|date:"d/m/Y H:i" }} por {{ ficha.enviada_por }}</span>
+  {% else %}
+    <span class="small text-danger ms-1">O prazo terminou antes do envio.</span>
+  {% endif %}
+</div>
+
+<h2 class="h5 mb-3"><i class="bi bi-list-check me-2 text-if"></i>Problemas apontados pela turma</h2>
+{% include 'conselho/_problemas.html' %}
+{% endblock %}

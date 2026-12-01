@@ -1,0 +1,24 @@
+{# Um problema na ficha do líder (também usado como modelo para "Adicionar outro problema"). #}
+<div class="card shadow-sm mb-3 cartao-problema" data-problema {% if f.DELETE.value %}hidden{% endif %}>
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <strong><i class="bi bi-exclamation-circle me-1 text-danger" aria-hidden="true"></i>Problema <span data-numero>{{ numero }}</span></strong>
+    <span class="d-none">{{ f.DELETE }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" data-remover>
+      <i class="bi bi-trash me-1" aria-hidden="true"></i>Remover
+    </button>
+  </div>
+  <div class="card-body">
+    <div class="mb-3{% if f.professor.errors %} campo-invalido{% endif %}">
+      <label class="form-label fw-medium" for="{{ f.professor.id_for_label }}">Qual professor?</label>
+      {{ f.professor }}
+      <div class="form-text">Se o problema não for com um professor, escolha “Geral da turma”.</div>
+      {% for erro in f.professor.errors %}<div class="text-danger small mt-1">{{ erro }}</div>{% endfor %}
+    </div>
+    <div class="{% if f.descricao.errors %}campo-invalido{% endif %}">
+      <label class="form-label fw-medium" for="{{ f.descricao.id_for_label }}">Qual é o problema?</label>
+      {{ f.descricao }}
+      <div class="form-text">Conte o que está acontecendo, desde quando e como isso atrapalha a turma.</div>
+      {% for erro in f.descricao.errors %}<div class="text-danger small mt-1">{{ erro }}</div>{% endfor %}
+    </div>
+  </div>
+</div>

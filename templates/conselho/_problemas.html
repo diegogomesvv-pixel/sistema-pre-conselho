@@ -1,0 +1,40 @@
+{# Tabela (estilo planilha) com os problemas de uma ficha, lidos do TXT. Recebe: ficha, problemas e, opcional, vazio. #}
+{% if ficha.tem_problema is False %}
+  <div class="alert alert-success d-flex gap-2 align-items-center">
+    <i class="bi bi-emoji-smile fs-5" aria-hidden="true"></i>
+    <span>A turma informou que <strong>não está tendo problemas</strong>.</span>
+  </div>
+{% elif problemas %}
+  <div class="planilha-moldura">
+    <div class="table-responsive">
+      <table class="table planilha mb-0">
+        <thead>
+          <tr>
+            <th class="col-num" scope="col">Nº</th>
+            <th scope="col">Professor</th>
+            <th scope="col">Disciplina</th>
+            <th scope="col">Problema</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in problemas %}
+            <tr>
+              <td class="col-num">{{ forloop.counter }}</td>
+              <td class="col-professor">
+                {% if p.geral %}<span class="selo-geral">Geral da turma</span>
+                {% elif p.professor %}{{ p.professor }}
+                {% else %}<span class="text-body-secondary fst-italic">não escolhido</span>{% endif %}
+              </td>
+              <td class="col-disciplina">{{ p.disciplina|default:"—" }}</td>
+              <td class="col-problema">{{ p.descricao|default:"—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% elif ficha.tem_problema %}
+  <div class="alert alert-light border">{{ vazio|default:"Nenhum problema descrito ainda." }}</div>
+{% else %}
+  <div class="alert alert-light border">A pergunta “A turma está tendo algum problema?” ainda não foi respondida.</div>
+{% endif %}

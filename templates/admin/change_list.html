@@ -1,0 +1,9 @@
+{% extends "admin/change_list.html" %}
+{% load cadastros %}
+{# Lista dos Cadastros: título simples ("Turmas" em vez de "Selecione turma para modificar") e caixa de ajuda. #}
+
+{% block title %}{% if is_popup %}{{ block.super }}{% else %}{% if cl.formset and cl.formset.errors %}Erro: {% endif %}{{ cl.opts.verbose_name_plural|capfirst }} | {{ site_title }}{% endif %}{% endblock %}
+
+{% block content_title %}{% if is_popup %}{{ block.super }}{% else %}<h1>{{ cl.opts.verbose_name_plural|capfirst }}</h1>{% endif %}{% endblock %}
+
+{% block object-tools %}{{ block.super }}{% if not is_popup %}{% ajuda_cadastro cl.opts "lista" %}{% endif %}{% endblock %}

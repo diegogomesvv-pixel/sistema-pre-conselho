@@ -1,0 +1,11 @@
+{% if periodos and periodos|length > 1 %}
+<form method="get" class="d-flex align-items-center gap-2 d-print-none">
+  <label for="seletor-periodo" class="small text-body-secondary text-nowrap">Período</label>
+  <select id="seletor-periodo" name="periodo" class="form-select form-select-sm" onchange="this.form.submit()">
+    {% for p in periodos %}
+      <option value="{{ p.pk }}"{% if p.pk == periodo.pk %} selected{% endif %}>{{ p }}</option>
+    {% endfor %}
+  </select>
+  <noscript><button class="btn btn-sm btn-outline-secondary">Ver</button></noscript>
+</form>
+{% endif %}

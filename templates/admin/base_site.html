@@ -1,0 +1,67 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{# Os Cadastros (admin do Django) com o mesmo menu, cores e fonte do resto do site. #}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title }}{% endblock %}
+
+{# Sem tema escuro: o site é sempre claro. #}
+{% block dark-mode-vars %}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+{% endblock %}
+
+{# O CSS próprio entra depois do responsive.css do admin, para valer também no celular. #}
+{% block responsive %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/admin.css' %}">
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} cadastros{% endblock %}
+
+{% block header %}
+<header class="topo-site">
+  <div class="topo-conteudo">
+    <a class="topo-marca" href="{% url 'inicio' %}"><i class="bi bi-clipboard2-check" aria-hidden="true"></i>Pré-Conselho</a>
+    <nav class="topo-links" aria-label="Menu principal">
+      <a href="{% url 'conselho:coordenacao_painel' %}"><i class="bi bi-speedometer2" aria-hidden="true"></i>Painel</a>
+      <a href="{% url 'admin:index' %}" class="ativo" aria-current="page"><i class="bi bi-gear" aria-hidden="true"></i>Cadastros</a>
+    </nav>
+    {% if user.is_authenticated %}
+      <details class="topo-usuario">
+        <summary>
+          <i class="bi bi-person-circle" aria-hidden="true"></i>{{ user }}
+          <small>· {{ user.get_perfil_display }}</small>
+        </summary>
+        <div class="topo-menu">
+          <a href="{% url 'contas:senha' %}"><i class="bi bi-key" aria-hidden="true"></i>Alterar senha</a>
+          <form method="post" action="{% url 'contas:sair' %}">
+            {% csrf_token %}
+            <button type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Sair</button>
+          </form>
+        </div>
+      </details>
+    {% endif %}
+  </div>
+</header>
+{% endblock %}
+
+{% block footer %}{{ NOME_INSTITUICAO }} · Sistema de Pré-Conselho de Classe{% endblock %}
+
+{% block extrabody %}
+{{ block.super }}
+<script>
+  // Fecha o menu do usuário ao clicar fora dele ou apertar Esc.
+  (function () {
+    const menu = document.querySelector('.topo-usuario');
+    if (!menu) return;
+    document.addEventListener('click', function (e) {
+      if (menu.open && !menu.contains(e.target)) menu.open = false;
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); }
+    });
+  })();
+</script>
+{% endblock %}

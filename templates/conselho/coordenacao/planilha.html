@@ -1,0 +1,259 @@
+{% extends 'base.html' %}
+{% block titulo %}Planilha de problemas · {{ periodo }}{% endblock %}
+{% block conteudo %}
+<nav aria-label="breadcrumb" class="d-print-none">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="{% url 'conselho:coordenacao_painel' %}?periodo={{ periodo.pk }}">Painel {{ periodo }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Planilha de problemas</li>
+  </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1">Planilha de problemas · {{ periodo }}</h1>
+    <div class="text-body-secondary small">
+      Todos os problemas das fichas <strong>enviadas</strong>, lidos dos arquivos TXT guardados no banco.
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2 d-print-none">
+    <a class="btn btn-primary btn-sm" href="{% url 'conselho:exportar_periodo_xlsx' periodo.pk %}">
+      <i class="bi bi-file-earmark-excel me-1"></i>Baixar Excel
+    </a>
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'conselho:exportar_periodo_txt' periodo.pk %}">
+      <i class="bi bi-filetype-txt me-1"></i>Baixar TXT
+    </a>
+    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+      <i class="bi bi-printer me-1"></i>Imprimir
+    </button>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="small text-body-secondary">Fichas enviadas</div>
+      <div class="numero-grande">{{ total_enviadas }}<span class="fs-6 text-body-secondary"> de {{ total_turmas }}</span></div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="small text-body-secondary">Problemas apontados</div>
+      <div class="numero-grande text-danger">{{ itens|length }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="small text-body-secondary">Professores citados</div>
+      <div class="numero-grande">{{ por_professor|length }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="small text-body-secondary">Turmas sem problemas</div>
+      <div class="numero-grande text-success">{{ turmas_sem_problema|length }}</div>
+    </div></div>
+  </div>
+</div>
+
+{% if em_rascunho %}
+  <div class="alert alert-warning small d-print-none">
+    <i class="bi bi-pencil me-1"></i>{{ em_rascunho }} ficha{{ em_rascunho|pluralize }} ainda em <strong>rascunho</strong>
+    não entra{{ em_rascunho|pluralize:"m" }} aqui. Ela{{ em_rascunho|pluralize }} aparece{{ em_rascunho|pluralize:"m" }} assim que o líder enviar.
+  </div>
+{% endif %}
+
+<h2 class="h5 mt-4 mb-2"><i class="bi bi-table me-2 text-if"></i>Problemas</h2>
+{% if itens %}
+  <div class="card shadow-sm mb-2 d-print-none">
+    <div class="card-body py-2">
+      <div class="row g-2 align-items-end">
+        <div class="col-sm-6 col-lg-3">
+          <label class="form-label small mb-1" for="filtro-turma">Turma</label>
+          <select class="form-select form-select-sm" id="filtro-turma">
+            <option value="">Todas as turmas</option>
+            {% for nome in turmas_filtro %}<option value="{{ nome }}">{{ nome }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <label class="form-label small mb-1" for="filtro-professor">Professor</label>
+          <select class="form-select form-select-sm" id="filtro-professor">
+            <option value="">Todos</option>
+            {% if total_gerais %}<option value="{{ geral }}">{{ geral }}</option>{% endif %}
+            {% for nome in professores_filtro %}<option value="{{ nome }}">{{ nome }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-sm-8 col-lg-4">
+          <label class="form-label small mb-1" for="filtro-busca">Procurar no texto</label>
+          <input type="search" class="form-control form-control-sm" id="filtro-busca" placeholder="Ex.: prova, laboratório, horário...">
+        </div>
+        <div class="col-sm-4 col-lg-2 d-grid">
+          <button type="button" class="btn btn-sm btn-outline-secondary" id="filtro-limpar">
+            <i class="bi bi-x-lg me-1"></i>Limpar
+          </button>
+        </div>
+      </div>
+      <div class="small text-body-secondary mt-2" id="filtro-contador" aria-live="polite">
+        Mostrando {{ itens|length }} de {{ itens|length }} problema{{ itens|length|pluralize }}.
+      </div>
+    </div>
+  </div>
+
+  <div class="planilha-moldura mb-4">
+    <div class="table-responsive">
+      <table class="table planilha mb-0" id="tabela-problemas">
+        <thead>
+          <tr>
+            <th scope="col">Turma</th>
+            <th scope="col" class="d-none d-md-table-cell">Curso</th>
+            <th scope="col" class="col-num">Nº</th>
+            <th scope="col">Professor</th>
+            <th scope="col" class="d-none d-sm-table-cell">Disciplina</th>
+            <th scope="col">Problema</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ficha, p in itens %}
+            <tr data-linha data-turma="{{ ficha.turma.nome }}" data-professor="{{ p.professor }}">
+              <td class="col-turma"><a href="{% url 'conselho:relatorio_turma' periodo.pk ficha.turma.pk %}">{{ ficha.turma.nome }}</a></td>
+              <td class="d-none d-md-table-cell small">{{ ficha.turma.curso.nome }}</td>
+              <td class="col-num">{{ p.numero }}</td>
+              <td class="col-professor">{% if p.geral %}<span class="selo-geral">Geral da turma</span>{% else %}{{ p.professor }}{% endif %}</td>
+              <td class="col-disciplina d-none d-sm-table-cell">{{ p.disciplina|default:"—" }}</td>
+              <td class="col-problema">{{ p.descricao }}</td>
+            </tr>
+          {% endfor %}
+          <tr id="filtro-vazio" hidden>
+            <td colspan="6" class="text-center text-body-secondary py-4">Nenhum problema com esses filtros.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="alert alert-light border mb-4">
+    {% if total_enviadas %}Nenhuma das fichas enviadas apontou problemas.{% else %}Nenhuma ficha foi enviada ainda neste período.{% endif %}
+  </div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <h2 class="h5 mb-2"><i class="bi bi-person-lines-fill me-2 text-if"></i>Problemas por professor</h2>
+    {% if por_professor %}
+      <div class="planilha-moldura">
+        <div class="table-responsive">
+          <table class="table planilha mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Professor</th>
+                <th scope="col" class="text-center">Problemas</th>
+                <th scope="col">Turmas</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for dados in por_professor %}
+                <tr>
+                  <td>
+                    <button type="button" class="btn btn-link btn-sm p-0 text-start d-print-none" data-filtrar-professor="{{ dados.professor }}"
+                            title="Mostrar só os problemas deste professor na tabela">{{ dados.professor }}</button>
+                    <span class="d-none d-print-inline">{{ dados.professor }}</span>
+                  </td>
+                  <td class="text-center"><span class="badge rounded-pill text-bg-danger">{{ dados.total }}</span></td>
+                  <td class="small">{{ dados.turmas|join:", " }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% if total_gerais %}
+        <p class="small text-body-secondary mt-2 mb-0">
+          Além desses, {{ total_gerais }} problema{{ total_gerais|pluralize }} {{ total_gerais|pluralize:"é,são" }} “Geral da turma” (sem professor).
+        </p>
+      {% endif %}
+    {% else %}
+      <div class="alert alert-light border">Nenhum professor citado nas fichas enviadas.</div>
+    {% endif %}
+
+    {% if turmas_sem_problema %}
+      <h2 class="h5 mt-4 mb-2"><i class="bi bi-emoji-smile me-2 text-success"></i>Turmas que disseram não ter problemas</h2>
+      <div class="d-flex flex-wrap gap-2">
+        {% for turma in turmas_sem_problema %}
+          <a class="badge rounded-pill text-bg-light border text-decoration-none fw-normal fs-6"
+             href="{% url 'conselho:relatorio_turma' periodo.pk turma.pk %}">{{ turma.nome }}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-5 d-print-none">
+    <div class="card border-0 bg-if-claro">
+      <div class="card-body">
+        <h2 class="h6"><i class="bi bi-filetype-txt me-1 text-if"></i>Como abrir o TXT numa planilha</h2>
+        <p class="small mb-2">
+          Cada ficha fica guardada no banco como um <strong>arquivo TXT</strong>, com as colunas separadas por tabulação.
+          O botão <strong>Baixar TXT</strong> junta as fichas enviadas num arquivo só.
+        </p>
+        <ol class="small mb-2 ps-3">
+          <li>No Excel, vá em <strong>Arquivo › Abrir</strong> e escolha o arquivo (troque o filtro para “Todos os arquivos” se ele não aparecer).</li>
+          <li>Escolha <strong>Delimitado</strong> e clique em Avançar.</li>
+          <li>Marque <strong>Tabulação</strong> e clique em Concluir.</li>
+        </ol>
+        <p class="small mb-0 text-body-secondary">
+          No Google Planilhas e no LibreOffice é igual: importe o arquivo e escolha “Tabulação” como separador.
+          Se preferir já pronto, use <strong>Baixar Excel</strong>.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Filtros da planilha (tudo no navegador; nada é enviado ao servidor).
+  (function () {
+    const tabela = document.getElementById('tabela-problemas');
+    if (!tabela) return;
+    const linhas = Array.from(tabela.querySelectorAll('tbody tr[data-linha]'));
+    const turma = document.getElementById('filtro-turma');
+    const professor = document.getElementById('filtro-professor');
+    const busca = document.getElementById('filtro-busca');
+    const contador = document.getElementById('filtro-contador');
+    const vazio = document.getElementById('filtro-vazio');
+
+    function normalizar(texto) {
+      return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    }
+    linhas.forEach(function (tr) { tr.dataset.texto = normalizar(tr.textContent); });
+
+    function filtrar() {
+      const t = turma.value, p = professor.value, q = normalizar(busca.value.trim());
+      let visiveis = 0;
+      linhas.forEach(function (tr) {
+        const mostra = (!t || tr.dataset.turma === t) && (!p || tr.dataset.professor === p) &&
+                       (!q || tr.dataset.texto.includes(q));
+        tr.hidden = !mostra;
+        if (mostra) visiveis++;
+      });
+      vazio.hidden = visiveis > 0;
+      contador.textContent = 'Mostrando ' + visiveis + ' de ' + linhas.length +
+        (linhas.length === 1 ? ' problema.' : ' problemas.');
+    }
+
+    [turma, professor].forEach(function (campo) { campo.addEventListener('change', filtrar); });
+    busca.addEventListener('input', filtrar);
+    document.getElementById('filtro-limpar').addEventListener('click', function () {
+      turma.value = ''; professor.value = ''; busca.value = '';
+      filtrar();
+    });
+    document.querySelectorAll('[data-filtrar-professor]').forEach(function (botao) {
+      botao.addEventListener('click', function () {
+        professor.value = botao.dataset.filtrarProfessor;
+        turma.value = ''; busca.value = '';
+        filtrar();
+        tabela.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  })();
+</script>
+{% endblock %}

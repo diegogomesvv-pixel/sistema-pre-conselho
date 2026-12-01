@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% block titulo %}Ficha · {{ turma.nome }}{% endblock %}
+{% block conteudo %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="{% url 'conselho:lider_painel' %}">Minha turma</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Ficha {{ periodo }}</li>
+  </ol>
+</nav>
+
+<div class="mb-3">
+  <h1 class="h3 mb-1">Ficha do pré-conselho</h1>
+  <div class="text-body-secondary">{{ turma.nome }} · {{ turma.curso }} · {{ periodo }}</div>
+  <div class="small mt-2 d-flex flex-wrap column-gap-3">
+    <span><i class="bi bi-calendar-check me-1"></i>Prazo: <strong>{{ periodo.data_fechamento|date:"d/m/Y" }}</strong></span>
+    {% if ficha %}
+      <span class="text-body-secondary"><i class="bi bi-clock-history me-1"></i>Último salvamento: {{ ficha.atualizada_em|date:"d/m H:i" }}{% if ficha.atualizada_por %} por {{ ficha.atualizada_por }}{% endif %}</span>
+    {% endif %}
+  </div>
+</div>
+
+<div class="alert alert-light border small">
+  <i class="bi bi-lightbulb me-1 text-if"></i>
+  Converse com a turma antes de responder: a ficha fala <strong>pela turma</strong>, não só pela sua opinião.
+  Você pode <strong>salvar como rascunho</strong> quantas vezes quiser e enviar quando estiver pronta.
+</div>
+
+{% if form.erros %}
+  <div class="alert alert-danger">
+    {% for erro in form.erros %}<div>{{ erro }}</div>{% endfor %}
+    {% for erro in form.problemas.non_form_errors %}<div>{{ erro }}</div>{% endfor %}
+  </div>
+{% endif %}
+
+<form method="post" id="form-ficha" novalidate>
+  {% csrf_token %}
+
+  <div class="card shadow-sm mb-4 pergunta-principal{% if form.pergunta.tem_problema.errors %} campo-invalido{% endif %}">
+    <div class="card-body">
+      <fieldset>
+        <legend class="h5 mb-1">A turma está tendo algum problema?</legend>
+        <p class="small text-body-secondary mb-3">
+          Pode ser com um professor (explicação, provas, faltas, atitude...) ou com a turma em geral
+          (horário, sala, laboratório, calendário de provas...).
+        </p>
+        <div class="d-flex flex-wrap gap-2 opcoes-sim-nao">
+          {% for opcao in form.pergunta.tem_problema %}
+            {{ opcao.tag }}
+            <label class="btn btn-lg {% if opcao.data.value == 'sim' %}btn-outline-danger{% else %}btn-outline-success{% endif %}" for="{{ opcao.id_for_label }}">
+              <i class="bi {% if opcao.data.value == 'sim' %}bi-exclamation-triangle{% else %}bi-check-circle{% endif %} me-1" aria-hidden="true"></i>{{ opcao.choice_label }}
+            </label>
+          {% endfor %}
+        </div>
+        {% for erro in form.pergunta.tem_problema.errors %}<div class="text-danger small mt-2">{{ erro }}</div>{% endfor %}
+      </fieldset>
+    </div>
+  </div>
+
+  <section id="bloco-problemas" aria-labelledby="titulo-problemas" {% if form.resposta == 'nao' %}hidden{% endif %}>
+    <h2 class="h5 mb-1" id="titulo-problemas"><i class="bi bi-list-check me-2 text-if"></i>Quais são os problemas?</h2>
+    <p class="small text-body-secondary">
+      Escreva <strong>um problema por vez</strong>. Para cada um, diga qual professor é
+      (ou “Geral da turma”) e o que está acontecendo.
+    </p>
+    {% if not tem_professores %}
+      <div class="alert alert-warning small">
+        A coordenação ainda não cadastrou os professores desta turma, então só dá para escolher “Geral da turma”.
+        Se o problema for com um professor, avise a coordenação antes de enviar.
+      </div>
+    {% endif %}
+
+    {{ form.problemas.management_form }}
+    <div id="lista-problemas">
+      {% for f in form.problemas %}
+        {% include 'conselho/lider/_problema_form.html' with f=f numero=forloop.counter %}
+      {% endfor %}
+    </div>
+    <template id="modelo-problema">
+      {% include 'conselho/lider/_problema_form.html' with f=form.problemas.empty_form numero='' %}
+    </template>
+    <button type="button" class="btn btn-outline-primary mb-2" id="adicionar-problema">
+      <i class="bi bi-plus-lg me-1"></i>Adicionar outro problema
+    </button>
+  </section>
+
+  <div class="barra-acoes py-3 mt-4">
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+      <div class="flex-grow-1 small text-body-secondary" id="progresso" aria-live="polite"></div>
+      <div class="d-flex gap-2 ms-auto">
+        <button type="submit" name="rascunho" class="btn btn-outline-secondary">
+          <i class="bi bi-save me-1"></i>Salvar rascunho
+        </button>
+        <button type="submit" name="enviar" class="btn btn-primary" id="botao-enviar">
+          <i class="bi bi-send me-1"></i>Enviar ficha
+        </button>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Mostra a lista de problemas só quando a resposta é "Sim", adiciona e remove problemas.
+  (function () {
+    const form = document.getElementById('form-ficha');
+    const bloco = document.getElementById('bloco-problemas');
+    const lista = document.getElementById('lista-problemas');
+    const modelo = document.getElementById('modelo-problema');
+    const total = form.querySelector('input[name="problema-TOTAL_FORMS"]');
+    const maximo = parseInt(form.querySelector('input[name="problema-MAX_NUM_FORMS"]').value, 10);
+    const botaoAdicionar = document.getElementById('adicionar-problema');
+    const progresso = document.getElementById('progresso');
+
+    function resposta() {
+      const marcada = form.querySelector('input[name="tem_problema"]:checked');
+      return marcada ? marcada.value : '';
+    }
+    function visiveis() {
+      return Array.from(lista.querySelectorAll('[data-problema]')).filter(function (c) { return !c.hidden; });
+    }
+    function renumerar() {
+      visiveis().forEach(function (c, i) { c.querySelector('[data-numero]').textContent = i + 1; });
+    }
+    function adicionar() {
+      const indice = parseInt(total.value, 10);
+      if (indice >= maximo) return null;
+      lista.insertAdjacentHTML('beforeend', modelo.innerHTML.replace(/__prefix__/g, indice));
+      total.value = indice + 1;
+      return lista.lastElementChild;
+    }
+    function atualizar() {
+      const r = resposta();
+      bloco.hidden = r !== 'sim';
+      if (r === 'sim' && visiveis().length === 0) adicionar();
+      renumerar();
+      const descritos = visiveis().filter(function (c) { return c.querySelector('textarea').value.trim(); }).length;
+      if (!r) progresso.textContent = 'Responda se a turma está tendo algum problema.';
+      else if (r === 'nao') progresso.textContent = 'A turma não está tendo problemas.';
+      else progresso.textContent = descritos + (descritos === 1 ? ' problema descrito.' : ' problemas descritos.');
+      botaoAdicionar.disabled = parseInt(total.value, 10) >= maximo;
+    }
+
+    botaoAdicionar.addEventListener('click', function () {
+      const novo = adicionar();
+      atualizar();
+      if (novo) novo.querySelector('select').focus();
+    });
+    lista.addEventListener('click', function (e) {
+      const botao = e.target.closest('[data-remover]');
+      if (!botao) return;
+      const cartao = botao.closest('[data-problema]');
+      const apagar = cartao.querySelector('input[type=checkbox][name$="-DELETE"]');
+      if (apagar) apagar.checked = true;
+      cartao.hidden = true;
+      atualizar();
+    });
+    form.addEventListener('input', atualizar);
+    form.addEventListener('change', atualizar);
+    atualizar();
+
+    document.getElementById('botao-enviar').addEventListener('click', function (e) {
+      if (!confirm('Depois de enviar, a ficha não pode mais ser alterada pelos líderes. Enviar agora?')) {
+        e.preventDefault();
+      }
+    });
+  })();
+</script>
+{% endblock %}

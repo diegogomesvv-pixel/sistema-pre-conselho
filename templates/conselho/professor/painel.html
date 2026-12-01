@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block titulo %}Minhas turmas{% endblock %}
+{% block conteudo %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1">Minhas turmas</h1>
+    {% if periodo %}
+      <div class="text-body-secondary">
+        {{ periodo }} · {{ periodo.get_situacao_display }}
+        {% if periodo.data_reuniao %}· Reunião em {{ periodo.data_reuniao|date:"d/m/Y" }}{% endif %}
+      </div>
+    {% endif %}
+  </div>
+  {% include 'conselho/_seletor_periodo.html' %}
+</div>
+
+<p class="small text-body-secondary">
+  Assim que o líder envia a ficha, você vê os problemas que a turma apontou <strong>sobre você</strong>
+  e os problemas <strong>gerais da turma</strong>.
+</p>
+
+<div class="row g-3">
+  {% for item in turmas %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body">
+          <h2 class="h5 mb-1">{{ item.turma.nome }}</h2>
+          <div class="small text-body-secondary mb-2">{{ item.turma.curso }}</div>
+          <div class="small mb-3"><i class="bi bi-book me-1"></i>{{ item.disciplinas|join:", " }}</div>
+          {% if item.ficha %}
+            <span class="badge rounded-pill text-bg-success"><i class="bi bi-check-circle-fill me-1"></i>Ficha enviada</span>
+            <div class="small mt-2">
+              {% if item.ficha.tem_problema is False %}
+                <i class="bi bi-emoji-smile me-1 text-success"></i>A turma não apontou problemas.
+              {% elif item.sobre_mim %}
+                <i class="bi bi-exclamation-circle me-1 text-danger"></i><strong>{{ item.sobre_mim }}</strong> problema{{ item.sobre_mim|pluralize }} sobre você.
+              {% else %}
+                <i class="bi bi-check2 me-1 text-success"></i>Nenhum problema sobre você.
+              {% endif %}
+            </div>
+          {% else %}
+            <span class="badge rounded-pill text-bg-secondary">Aguardando o líder</span>
+          {% endif %}
+        </div>
+        {% if item.ficha %}
+          <div class="card-footer bg-transparent border-0 pt-0 pb-3">
+            <a class="btn btn-primary btn-sm" href="{% url 'conselho:professor_ficha' item.ficha.pk %}">
+              <i class="bi bi-eye me-1"></i>Ver ficha
+            </a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12">
+      <div class="alert alert-info mb-0">
+        Você ainda não está vinculado a nenhuma turma{% if periodo %} em {{ periodo }}{% endif %}.
+        Se isso estiver errado, avise a coordenação.
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{# Caixa "Como usar esta tela" no topo das listas e formulários dos Cadastros. Textos em conselho/cadastros.py. #}
+{% if texto %}
+<aside class="ajuda-cadastro" aria-label="Como usar esta tela">
+  <i class="bi bi-lightbulb" aria-hidden="true"></i>
+  <div>
+    <strong>Como usar esta tela</strong>
+    <p>{{ texto }}</p>
+    {% if atalho_url %}<p><a href="{{ atalho_url }}">{{ atalho_texto }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a></p>{% endif %}
+  </div>
+</aside>
+{% endif %}

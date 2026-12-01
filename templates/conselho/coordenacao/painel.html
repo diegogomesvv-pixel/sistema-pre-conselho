@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% load conselho_extras %}
+{% block titulo %}Painel da coordenação{% endblock %}
+{% block conteudo %}
+{% if not periodo %}
+  <h1 class="h3 mb-3">Painel da coordenação</h1>
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h2 class="h5">Vamos começar</h2>
+      <p class="mb-2">Para abrir o primeiro pré-conselho, cadastre nesta ordem em <a href="{% url 'admin:index' %}">Cadastros</a>:</p>
+      <ol class="mb-0">
+        <li>Cursos, turmas e disciplinas</li>
+        <li>Usuários (professores e líderes, com a matrícula do SUAP)</li>
+        <li>O período (ex.: 2026.2) com as datas</li>
+        <li>Os professores de cada turma no período (é a lista que o líder usa para dizer de qual professor é o problema)</li>
+      </ol>
+    </div>
+  </div>
+{% else %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1">Pré-conselho {{ periodo }}</h1>
+    <div class="text-body-secondary small">
+      {{ periodo.get_situacao_display }} ·
+      Fichas de {{ periodo.data_abertura|date:"d/m" }} a {{ periodo.data_fechamento|date:"d/m/Y" }}
+      {% if periodo.data_reuniao %}· Reunião em {{ periodo.data_reuniao|date:"d/m/Y" }}{% endif %}
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    {% include 'conselho/_seletor_periodo.html' %}
+    <div class="dropdown">
+      <button class="btn btn-outline-primary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-download me-1"></i>Baixar
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" href="{% url 'conselho:exportar_periodo_xlsx' periodo.pk %}"><i class="bi bi-file-earmark-excel me-2"></i>Planilha (Excel)</a></li>
+        <li><a class="dropdown-item" href="{% url 'conselho:exportar_periodo_txt' periodo.pk %}"><i class="bi bi-filetype-txt me-2"></i>Arquivo TXT (abre no Excel)</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="small text-body-secondary">Turmas</div>
+      <div class="numero-grande">{{ total }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="small text-body-secondary">Fichas enviadas</div>
+      <div class="numero-grande text-success">{{ contagem.enviada }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="small text-body-secondary">Em rascunho</div>
+      <div class="numero-grande text-warning-emphasis">{{ contagem.rascunho }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="small text-body-secondary">Não iniciadas</div>
+      <div class="numero-grande text-body-secondary">{{ contagem.nao_iniciada }}</div>
+    </div></div>
+  </div>
+</div>
+
+<div class="mb-4">
+  <div class="d-flex justify-content-between small mb-1">
+    <span>Entregas</span><span>{{ percentual }}%</span>
+  </div>
+  <div class="progress" role="progressbar" aria-label="Fichas enviadas" aria-valuenow="{{ percentual }}" aria-valuemin="0" aria-valuemax="100" style="height: .6rem">
+    <div class="progress-bar bg-success" style="width: {{ percentual }}%"></div>
+  </div>
+</div>
+
+<div class="card border-0 bg-if-claro mb-4">
+  <div class="card-body d-flex flex-wrap gap-3 align-items-center justify-content-between">
+    <div>
+      <div class="small text-body-secondary">Problemas nas fichas enviadas</div>
+      {% if problemas_enviados %}
+        <div class="h5 mb-0">
+          <strong>{{ problemas_enviados }}</strong> problema{{ problemas_enviados|pluralize }}
+          em {{ turmas_com_problema }} turma{{ turmas_com_problema|pluralize }}
+        </div>
+      {% else %}
+        <div class="h5 mb-0">Nenhum problema apontado até agora</div>
+      {% endif %}
+    </div>
+    <a class="btn btn-primary" href="{% url 'conselho:planilha_periodo' periodo.pk %}">
+      <i class="bi bi-table me-1"></i>Abrir a planilha
+    </a>
+  </div>
+</div>
+
+{% regroup linhas by turma.curso.get_nivel_display as grupos %}
+{% for grupo in grupos %}
+  <h2 class="h5 mt-4 mb-2">{{ grupo.grouper }}</h2>
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Turma</th>
+            <th class="d-none d-md-table-cell">Líderes</th>
+            <th class="d-none d-lg-table-cell text-center">Professores</th>
+            <th>Ficha</th>
+            <th class="text-center">Problemas</th>
+            <th class="d-none d-md-table-cell text-center">Reunião</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for linha in grupo.list %}
+            <tr>
+              <td>
+                <div class="fw-medium">{{ linha.turma.nome }}</div>
+                <div class="small text-body-secondary">{{ linha.turma.curso }}</div>
+              </td>
+              <td class="d-none d-md-table-cell small">
+                {% for lider in linha.turma.lideres.all %}{{ lider }}{% if not forloop.last %}<br>{% endif %}{% empty %}
+                  <span class="text-danger"><i class="bi bi-exclamation-triangle me-1"></i>Sem líder</span>
+                {% endfor %}
+              </td>
+              <td class="d-none d-lg-table-cell text-center">
+                {% if linha.turma.total_professores %}{{ linha.turma.total_professores }}{% else %}
+                  <span class="text-danger" title="Nenhum professor cadastrado neste período"><i class="bi bi-exclamation-triangle"></i> 0</span>
+                {% endif %}
+              </td>
+              <td>
+                {% badge_situacao linha.situacao %}
+                {% if linha.ficha.enviada %}<div class="small text-body-secondary">{{ linha.ficha.enviada_em|date:"d/m H:i" }}</div>{% endif %}
+              </td>
+              <td class="text-center">
+                {% if linha.problemas %}
+                  <span class="badge rounded-pill text-bg-danger" title="{{ linha.problemas }} problema{{ linha.problemas|pluralize }}{% if not linha.ficha.enviada %} (rascunho){% endif %}">{{ linha.problemas }}</span>
+                {% elif linha.ficha.tem_problema is False %}
+                  <i class="bi bi-emoji-smile text-success" title="A turma informou que não está tendo problemas"></i>
+                {% else %}
+                  <span class="text-body-secondary">—</span>
+                {% endif %}
+              </td>
+              <td class="d-none d-md-table-cell text-center">
+                {% if linha.reuniao %}<i class="bi bi-check-lg text-success" title="Registrada"></i>{% else %}<span class="text-body-secondary">—</span>{% endif %}
+              </td>
+              <td class="text-end">
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'conselho:relatorio_turma' periodo.pk linha.turma.pk %}">Relatório</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% empty %}
+  <div class="alert alert-info">Nenhuma turma ativa cadastrada. Cadastre em <a href="{% url 'admin:academico_turma_add' %}">Cadastros › Turmas</a>.</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "admin/change_form.html" %}
+{% load cadastros %}
+{# Formulário dos Cadastros: caixa de ajuda "Como usar esta tela" logo abaixo do título. #}
+
+{% block object-tools %}{{ block.super }}{% if not is_popup %}{% ajuda_cadastro opts "formulario" %}{% endif %}{% endblock %}

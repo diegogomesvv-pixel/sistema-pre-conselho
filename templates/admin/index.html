@@ -1,0 +1,134 @@
+{% extends "admin/index.html" %}
+{% load cadastros log %}
+{# Início dos Cadastros como passo a passo. Textos e situação de cada cartão: conselho/cadastros.py. #}
+
+{# A página de cada app (ex.: /admin/academico/) também usa este template: lá fica a lista padrão. #}
+{% block coltype %}colM{% endblock %}
+{% block content_title %}{% if app_label %}{{ block.super }}{% endif %}{% endblock %}
+
+{% block content %}
+{% if app_label %}{{ block.super }}{% else %}
+{% guia_cadastros as guia %}
+<div class="guia">
+  <header class="guia-topo">
+    <h1>Cadastros</h1>
+    <p class="guia-lead">
+      Aqui a coordenação prepara o Pré-Conselho. Siga as etapas na ordem: cada cartão explica para que
+      serve e mostra se está tudo certo.
+    </p>
+    <ul class="guia-legenda" aria-label="Legenda das cores">
+      <li><i class="bi bi-check-circle-fill situacao-ok" aria-hidden="true"></i>Tudo certo</li>
+      <li><i class="bi bi-exclamation-triangle-fill situacao-atencao" aria-hidden="true"></i>Precisa de atenção</li>
+      <li><i class="bi bi-circle situacao-vazio" aria-hidden="true"></i>Ainda vazio</li>
+    </ul>
+  </header>
+
+  <div class="guia-colunas">
+    <div class="guia-principal">
+      {% with p=guia.periodo %}
+      <section class="periodo-atual" aria-label="Período atual">
+        {% if p %}
+          <div class="periodo-info">
+            <span class="periodo-rotulo">Período atual</span>
+            <p class="periodo-nome">{{ p.nome }} <span class="selo selo-{{ p.situacao }}">{{ p.get_situacao_display }}</span></p>
+            <p class="periodo-datas">
+              <i class="bi bi-calendar3" aria-hidden="true"></i>
+              Fichas de {{ p.data_abertura|date:"d/m/Y" }} a {{ p.data_fechamento|date:"d/m/Y" }}{% if p.data_reuniao %} · reunião em {{ p.data_reuniao|date:"d/m/Y" }}{% endif %}
+            </p>
+          </div>
+          <div class="periodo-progresso">
+            <label for="progresso-fichas">{{ guia.fichas_enviadas }} de {{ guia.total_turmas }} fichas enviadas</label>
+            <progress id="progresso-fichas" max="{{ guia.total_turmas|default:1 }}" value="{{ guia.fichas_enviadas }}"></progress>
+          </div>
+          <a class="botao-guia" href="{% url 'conselho:coordenacao_painel' %}"><i class="bi bi-speedometer2" aria-hidden="true"></i>Acompanhar no Painel</a>
+        {% else %}
+          <p class="periodo-vazio">
+            <i class="bi bi-flag" aria-hidden="true"></i>
+            Nenhum período cadastrado ainda. Siga as etapas abaixo para preparar o primeiro pré-conselho.
+          </p>
+        {% endif %}
+      </section>
+      {% endwith %}
+
+      {% for bloco in guia.etapas %}
+      <section class="etapa" aria-labelledby="etapa-{{ forloop.counter }}">
+        <h2 class="etapa-titulo" id="etapa-{{ forloop.counter }}">
+          <span class="etapa-rotulo">Etapa {{ forloop.counter }}</span>{{ bloco.etapa.titulo }}
+        </h2>
+        <p class="etapa-descricao">{{ bloco.etapa.descricao }}</p>
+        <div class="passos">
+          {% for c in bloco.cartoes %}
+          <article class="passo passo-{{ c.situacao.nivel }}">
+            <span class="passo-numero" aria-hidden="true">{{ c.numero }}</span>
+            <div class="passo-corpo">
+              <h3 class="passo-titulo">
+                <i class="bi {{ c.item.icone }}" aria-hidden="true"></i>
+                {% if c.url_lista %}<a href="{{ c.url_lista }}">{{ c.item.titulo }}</a>{% else %}{{ c.item.titulo }}{% endif %}
+              </h3>
+              <p class="passo-resumo">{{ c.item.resumo }}</p>
+              <p class="passo-situacao situacao-{{ c.situacao.nivel }}">
+                <i class="bi {{ c.situacao.icone }}" aria-hidden="true"></i>
+                <span><span class="visually-hidden">{{ c.situacao.rotulo }}: </span>{{ c.situacao.texto }}</span>
+              </p>
+            </div>
+            <div class="passo-acoes">
+              {% if c.url_lista %}<a class="botao-guia" href="{{ c.url_lista }}">{{ c.item.rotulo_lista }}</a>{% endif %}
+              {% if c.url_adicionar %}<a class="botao-guia botao-guia-claro" href="{{ c.url_adicionar }}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Adicionar</a>{% endif %}
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+      {% endfor %}
+
+      {% if guia.outros %}
+      <section class="etapa">
+        <h2 class="etapa-titulo"><span class="etapa-rotulo">Outros</span>Cadastros do sistema</h2>
+        <p class="etapa-descricao">Raramente precisam ser mexidos.</p>
+        <ul class="outros-cadastros">
+          {% for m in guia.outros %}
+          <li>{% if m.admin_url %}<a href="{{ m.admin_url }}">{{ m.name }}</a>{% else %}{{ m.name }}{% endif %}</li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+    </div>
+
+    <aside class="guia-lateral">
+      <section class="cartao-lateral">
+        <h2><i class="bi bi-lightbulb" aria-hidden="true"></i>Dicas rápidas</h2>
+        <ul class="dicas">
+          {% for icone, texto in guia.dicas %}
+          <li><i class="bi {{ icone }}" aria-hidden="true"></i><span>{{ texto }}</span></li>
+          {% endfor %}
+        </ul>
+      </section>
+
+      <section class="cartao-lateral">
+        <h2><i class="bi bi-clock-history" aria-hidden="true"></i>Suas últimas alterações</h2>
+        {% get_admin_log 6 as admin_log for_user user %}
+        {% if admin_log %}
+        <ul class="historico">
+          {% for entry in admin_log %}
+          <li>
+            <i class="bi {% if entry.is_addition %}bi-plus-circle{% elif entry.is_change %}bi-pencil{% else %}bi-trash{% endif %}" aria-hidden="true"></i>
+            <div>
+              {% if entry.is_deletion or not entry.get_admin_url %}{{ entry.object_repr }}{% else %}<a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>{% endif %}
+              <small>
+                {% if entry.content_type %}{{ entry.content_type.name|capfirst }} · {% endif %}{% if entry.is_addition %}cadastro novo{% elif entry.is_change %}alteração{% else %}exclusão{% endif %} · há {{ entry.action_time|timesince }}
+              </small>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="historico-vazio">Nada por enquanto. O que você cadastrar ou alterar aparece aqui.</p>
+        {% endif %}
+      </section>
+    </aside>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block sidebar %}{% endblock %}
