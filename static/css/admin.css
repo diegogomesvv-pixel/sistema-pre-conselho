@@ -1,0 +1,454 @@
+/*
+ * Cadastros (admin do Django) no mesmo visual do site.
+ * Carregado por templates/admin/base_site.html, depois dos CSS do próprio admin.
+ * As cores e medidas imitam o Bootstrap 5 + static/css/app.css usados no resto do site.
+ */
+
+/* --- Cores ------------------------------------------------------------------ */
+:root, html[data-theme] {
+  --if-verde: #1b7a33;
+  --if-verde-escuro: #145c27;
+  --if-verde-claro: #e8f4eb;
+  --site-fundo: #f4f6f5;
+  --site-borda: #dfe5e1;
+  --site-texto: #212529;
+  --site-texto-suave: #6c757d;
+  --site-raio: .5rem;
+  --site-sombra: 0 .125rem .25rem rgba(0, 0, 0, .075);
+  --site-largura: 100%;
+
+  /* Variáveis do próprio admin, trocadas pelas cores do site */
+  --primary: var(--if-verde);
+  --secondary: var(--if-verde-escuro);
+  --accent: #fff;
+  --primary-fg: #fff;
+  --body-fg: var(--site-texto);
+  --body-bg: #fff;
+  --body-quiet-color: var(--site-texto-suave);
+  --body-medium-color: #495057;
+  --body-loud-color: #000;
+  --header-color: var(--if-verde-escuro);
+  --header-branding-color: #fff;
+  --header-bg: var(--if-verde-claro);          /* título dos cartões */
+  --header-link-color: var(--if-verde-escuro);
+  --breadcrumbs-fg: var(--site-texto-suave);
+  --breadcrumbs-link-fg: var(--if-verde);
+  --breadcrumbs-bg: transparent;
+  --link-fg: var(--if-verde);
+  --link-hover-color: var(--if-verde-escuro);
+  --link-selected-fg: var(--if-verde-escuro);
+  --hairline-color: #e9ecef;
+  --border-color: #ced4da;
+  --error-fg: #b02a37;
+  --message-success-bg: #d1e7dd;
+  --message-warning-bg: #fff3cd;
+  --message-error-bg: #f8d7da;
+  --darkened-bg: #f8f9fa;
+  --selected-bg: var(--if-verde-claro);
+  --selected-row: #fff8db;
+  --button-fg: #fff;
+  --button-bg: var(--if-verde);
+  --button-hover-bg: var(--if-verde-escuro);
+  --default-button-bg: var(--if-verde);
+  --default-button-hover-bg: var(--if-verde-escuro);
+  --close-button-bg: #6c757d;
+  --close-button-hover-bg: #5c636a;
+  --delete-button-bg: #b02a37;
+  --delete-button-hover-bg: #932331;
+  --object-tools-fg: #fff;
+  --object-tools-bg: var(--if-verde);
+  --object-tools-hover-bg: var(--if-verde-escuro);
+  --font-family-primary: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans",
+    "Liberation Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+/* Mesma largura do .container do Bootstrap */
+@media (min-width: 576px)  { :root, html[data-theme] { --site-largura: 540px; } }
+@media (min-width: 768px)  { :root, html[data-theme] { --site-largura: 720px; } }
+@media (min-width: 992px)  { :root, html[data-theme] { --site-largura: 960px; } }
+@media (min-width: 1200px) { :root, html[data-theme] { --site-largura: 1140px; } }
+@media (min-width: 1400px) { :root, html[data-theme] { --site-largura: 1320px; } }
+
+/* --- Página ----------------------------------------------------------------- */
+body.cadastros { background: var(--site-fundo); color: var(--site-texto); font-size: .9375rem; }
+.cadastros #container { min-width: 0; }
+
+.cadastros .topo-conteudo,
+.cadastros div.breadcrumbs,
+.cadastros #main {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--site-largura);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: .75rem;
+  padding-right: .75rem;
+}
+
+/* --- Barra verde (igual à navbar do site) ----------------------------------- */
+.topo-site { background: var(--if-verde); color: #fff; }
+.topo-site .topo-conteudo { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; min-height: 56px; }
+.topo-site .topo-marca {
+  display: inline-flex; align-items: center; gap: .35rem;
+  color: #fff; font-size: 1.25rem; font-weight: 600; text-decoration: none; margin-right: .5rem;
+}
+.topo-site .topo-marca:hover, .topo-site .topo-marca:focus { color: #fff; }
+.topo-site .topo-links { display: flex; flex-wrap: wrap; gap: .25rem; margin-right: auto; }
+.topo-site .topo-links a {
+  display: inline-flex; align-items: center; gap: .35rem;
+  color: rgba(255, 255, 255, .9); font-size: 1rem; text-decoration: none;
+  padding: .5rem .6rem; border-radius: .375rem;
+}
+.topo-site .topo-links a:hover, .topo-site .topo-links a:focus { color: #fff; background: rgba(255, 255, 255, .1); }
+.topo-site .topo-links a.ativo { color: #fff; background: rgba(255, 255, 255, .15); }
+
+.topo-site .topo-usuario { position: relative; }
+.topo-site .topo-usuario summary {
+  display: flex; align-items: center; gap: .35rem;
+  list-style: none; cursor: pointer; color: #fff; font-size: 1rem; padding: .5rem 0;
+}
+.topo-site .topo-usuario summary::-webkit-details-marker { display: none; }
+.topo-site .topo-usuario summary::after {
+  content: ''; margin-left: .3rem;
+  border-top: .3em solid; border-right: .3em solid transparent; border-left: .3em solid transparent;
+}
+.topo-site .topo-usuario summary small { opacity: .75; font-size: .875em; }
+.topo-site .topo-menu {
+  position: absolute; right: 0; top: 100%; z-index: 1000;
+  min-width: 12rem; padding: .5rem 0;
+  background: #fff; border: 1px solid rgba(0, 0, 0, .15); border-radius: .375rem;
+  box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .15);
+}
+.topo-site .topo-menu a, .topo-site .topo-menu button {
+  display: flex; align-items: center; gap: .5rem; width: 100%;
+  padding: .375rem 1rem; margin: 0;
+  background: none; border: 0; border-radius: 0;
+  color: var(--site-texto); font: inherit; font-size: 1rem; text-align: left; text-decoration: none; cursor: pointer;
+}
+.topo-site .topo-menu a:hover, .topo-site .topo-menu button:hover { background: #e9ecef; color: var(--site-texto); }
+.topo-site .topo-menu form { margin: .25rem 0 0; padding-top: .25rem; border-top: 1px solid #e9ecef; }
+
+/* --- Caminho (breadcrumbs) e títulos --------------------------------------- */
+.cadastros div.breadcrumbs {
+  background: transparent; color: var(--site-texto-suave);
+  padding-top: 1.25rem; padding-bottom: 0; font-size: .875rem;
+}
+.cadastros div.breadcrumbs a { color: var(--if-verde); text-decoration: underline; }
+.cadastros div.breadcrumbs a:hover { color: var(--if-verde-escuro); }
+
+.cadastros #content { padding: 1rem 0 2rem; }
+.cadastros.dashboard #content { width: auto; }
+.cadastros #content > h1 { font-size: 1.75rem; font-weight: 500; color: var(--site-texto); margin: 0 0 1rem; }
+.cadastros #content > h2 { font-size: 1.1rem; font-weight: 400; color: var(--site-texto-suave); margin: -.5rem 0 1rem; }
+
+/* --- Cartões (módulos) ------------------------------------------------------ */
+.cadastros .module {
+  background: #fff;
+  border: 1px solid var(--site-borda);
+  border-radius: var(--site-raio);
+  box-shadow: var(--site-sombra);
+  margin-bottom: 1.5rem;
+}
+.cadastros .module h2,
+.cadastros .module caption,
+.cadastros .inline-group h2,
+.cadastros fieldset .fieldset-heading,
+.cadastros fieldset .inline-heading,
+.cadastros #changelist-filter h2 {
+  background: var(--if-verde-claro);
+  color: var(--if-verde-escuro);
+  font-size: .9375rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  padding: .75rem 1rem;
+  border: 0;
+  border-bottom: 1px solid var(--site-borda);
+  border-radius: calc(var(--site-raio) - 1px) calc(var(--site-raio) - 1px) 0 0;
+}
+.cadastros .module caption a.section:link,
+.cadastros .module caption a.section:visited { color: var(--if-verde-escuro); }
+
+/* Cartão dentro de cartão (itens das perguntas, inlines empilhados) fica liso */
+.cadastros .module .module { background: transparent; border: 0; border-radius: 0; box-shadow: none; margin: 0; }
+.cadastros .inline-related h3 {
+  background: #f8f9fa; color: var(--site-texto); font-size: .875rem; font-weight: 600;
+  padding: .6rem 1rem; margin: 0; border-top: 1px solid var(--site-borda); border-bottom: 1px solid #e9ecef;
+}
+.cadastros .inline-related h3 b { color: var(--if-verde-escuro); }
+.cadastros .inline-related:first-of-type h3 { border-top: 0; }
+
+/* Seção que abre e fecha (ex.: "Permissões avançadas") */
+.cadastros :not(.inline-related) .collapse summary {
+  background: var(--if-verde-claro); color: var(--if-verde-escuro);
+  border: 1px solid var(--site-borda); border-radius: var(--site-raio);
+  padding: .75rem 1rem; font-weight: 600;
+}
+
+/* --- Tabelas ---------------------------------------------------------------- */
+.cadastros td, .cadastros th { font-size: .875rem; padding: .6rem .75rem; border-bottom-color: #e9ecef; }
+.cadastros thead th, .cadastros tfoot td {
+  background: #f8f9fa; color: var(--site-texto);
+  font-size: .8125rem; font-weight: 600; text-transform: none; letter-spacing: 0;
+}
+.cadastros tbody tr:not(.selected):hover > td,
+.cadastros tbody tr:not(.selected):hover > th { background: #f6f9f7; }
+.cadastros.dashboard .module th a { font-weight: 500; }
+
+/* --- Formulários ------------------------------------------------------------ */
+.cadastros .form-row { padding: .75rem 1rem; }
+.cadastros input[type=text], .cadastros input[type=password], .cadastros input[type=email],
+.cadastros input[type=url], .cadastros input[type=number], .cadastros input[type=tel],
+.cadastros input[type=search], .cadastros input[type=date], .cadastros textarea, .cadastros select {
+  border: 1px solid #ced4da;
+  border-radius: .375rem;
+  padding: .375rem .65rem;
+  font-size: .9375rem;
+  line-height: 1.5;
+  color: var(--site-texto);
+  background-color: #fff;
+}
+/* O admin fixa a altura dos campos; com o espaçamento do site o texto ficaria cortado */
+.cadastros input[type=text], .cadastros input[type=password], .cadastros input[type=email],
+.cadastros input[type=url], .cadastros input[type=number], .cadastros input[type=tel],
+.cadastros input[type=search], .cadastros input[type=date], .cadastros select:not([multiple]) { height: auto; }
+.cadastros input:focus, .cadastros textarea:focus, .cadastros select:focus {
+  border-color: #86b896;
+  outline: 0;
+  box-shadow: 0 0 0 .2rem rgba(27, 122, 51, .25);
+}
+.cadastros .help, .cadastros p.help, .cadastros div.help { color: var(--site-texto-suave); font-size: .8125rem; }
+
+/* --- Botões ----------------------------------------------------------------- */
+.cadastros .button, .cadastros input[type=submit], .cadastros input[type=button],
+.cadastros .submit-row input, .cadastros a.button {
+  border-radius: .375rem;
+  padding: .5rem 1rem;
+  font-size: .9375rem;
+  font-weight: 500;
+  line-height: 1.5;
+  text-transform: none;
+}
+.cadastros .button.default, .cadastros input[type=submit].default, .cadastros .submit-row input.default { font-weight: 600; }
+
+.cadastros .submit-row {
+  background: #fff;
+  border: 1px solid var(--site-borda);
+  border-radius: var(--site-raio);
+  box-shadow: var(--site-sombra);
+  padding: .75rem 1rem;
+  align-items: center;
+}
+.cadastros .submit-row a.deletelink,
+.cadastros .submit-row a.closelink {
+  height: auto; line-height: 1.5; padding: .5rem 1rem; border-radius: .375rem; font-size: .9375rem;
+}
+.cadastros .submit-row a.deletelink { background: transparent; color: #b02a37; border: 1px solid #b02a37; }
+.cadastros .submit-row a.deletelink:hover, .cadastros .submit-row a.deletelink:focus { background: #b02a37; color: #fff; }
+
+/* Botões do topo da lista ("Adicionar turma", "Histórico") como os pills do site */
+.cadastros .object-tools a:link, .cadastros .object-tools a:visited {
+  border-radius: 999px; padding: .4rem 1rem; font-size: .8125rem;
+  text-transform: none; letter-spacing: 0; font-weight: 500;
+}
+.cadastros .object-tools a.addlink, .cadastros .object-tools a.viewsitelink { padding-right: 2rem; background-position: right .75rem center; }
+
+/* --- Lista (changelist) ----------------------------------------------------- */
+/* A lista e o filtro viram dois cartões lado a lado (o #changelist em si fica sem moldura) */
+.cadastros #changelist.module { background: transparent; border: 0; box-shadow: none; }
+.cadastros #changelist .changelist-form-container {
+  background: #fff; border: 1px solid var(--site-borda); border-radius: var(--site-raio);
+  box-shadow: var(--site-sombra); align-self: flex-start; overflow: hidden;
+}
+.cadastros #changelist .changelist-form-container > form { margin: 0; }
+/* No celular a lista e o filtro ficam um embaixo do outro, na largura da tela */
+@media (max-width: 767px) {
+  .cadastros #changelist .changelist-form-container,
+  .cadastros #changelist #changelist-filter { align-self: stretch; min-width: 0; margin-left: 0; }
+}
+.cadastros #toolbar { background: #fff; border: 0; border-bottom: 1px solid var(--site-borda); padding: .75rem 1rem; }
+.cadastros #changelist .actions { padding: .6rem 1rem; box-sizing: border-box; }
+.cadastros #changelist .actions select { max-width: 14rem; }
+.cadastros #changelist-filter {
+  background: #fff; border: 1px solid var(--site-borda); border-radius: var(--site-raio);
+  box-shadow: var(--site-sombra); align-self: flex-start;
+}
+.cadastros #changelist-filter h2 { margin-bottom: .5rem; }
+.cadastros #changelist-filter h3 { font-size: .875rem; font-weight: 600; color: var(--site-texto); }
+.cadastros #changelist-filter li.selected a { color: var(--if-verde); font-weight: 600; }
+.cadastros .paginator { border-top: 1px solid var(--site-borda); padding: .75rem 1rem; font-size: .875rem; }
+
+/* --- Mensagens (iguais aos alertas do site) --------------------------------- */
+.cadastros ul.messagelist { margin: 1rem 0 0; padding: 0; }
+.cadastros ul.messagelist li {
+  border: 1px solid transparent; border-radius: var(--site-raio);
+  padding: .75rem 1rem .75rem 2.75rem; background-position: 1rem center;
+  font-size: .9375rem; margin-bottom: .5rem;
+}
+.cadastros ul.messagelist li.success { background-color: #d1e7dd; color: #0a3622; border-color: #a3cfbb; }
+.cadastros ul.messagelist li.warning { background-color: #fff3cd; color: #664d03; border-color: #ffe69c; }
+.cadastros ul.messagelist li.error   { background-color: #f8d7da; color: #58151c; border-color: #f1aeb5; }
+.cadastros p.errornote, .cadastros .errornote {
+  background: #f8d7da; color: #58151c; border: 1px solid #f1aeb5; border-radius: var(--site-raio);
+  padding: .75rem 1rem; font-size: .9375rem;
+}
+
+/* --- Correções de contraste (cores do admin que ficariam verde sobre verde) - */
+.cadastros .selector-chosen-title,
+.cadastros .selector-chosen-title label,
+.cadastros .selector-chosen .list-footer-display { color: #fff; }
+.cadastros .selector-chosen .list-footer-display__clear { color: #d8f3e3; }
+.cadastros .calendar td a:active, .cadastros .timelist a:active { background: var(--if-verde-escuro); }
+
+/* --- Caixa "Como usar esta tela" (topo das listas e formulários) ------------ */
+.cadastros .ajuda-cadastro {
+  clear: both;
+  display: flex; gap: .75rem; align-items: flex-start;
+  background: #f1f8f3; border: 1px solid #cfe5d6; border-left: 4px solid var(--if-verde);
+  border-radius: var(--site-raio); padding: .85rem 1rem; margin: 0 0 1.25rem;
+  color: var(--site-texto); font-size: .9375rem;
+}
+.cadastros .ajuda-cadastro > .bi { color: var(--if-verde); font-size: 1.25rem; line-height: 1.3; }
+.cadastros .ajuda-cadastro strong { display: block; color: var(--if-verde-escuro); margin-bottom: .15rem; }
+.cadastros .ajuda-cadastro p { margin: 0; padding: 0; line-height: 1.5; max-width: 60rem; }
+.cadastros .ajuda-cadastro p + p { margin-top: .4rem; }
+.cadastros .ajuda-cadastro a:link, .cadastros .ajuda-cadastro a:visited { font-weight: 600; text-decoration: underline; }
+
+/* --- Início dos Cadastros (guia passo a passo) ------------------------------ */
+.cadastros .guia h1 { font-size: 1.75rem; font-weight: 500; color: var(--site-texto); margin: 0 0 .35rem; }
+.cadastros .guia-lead { font-size: 1.0625rem; color: #495057; max-width: 46rem; margin: 0 0 .75rem; line-height: 1.5; }
+.cadastros .guia-legenda {
+  display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; list-style: none;
+  margin: 0 0 1.5rem; padding: 0; font-size: .875rem; color: var(--site-texto-suave);
+}
+.cadastros .guia-legenda li { list-style: none; display: inline-flex; align-items: center; gap: .35rem; padding: 0; }
+
+.cadastros .guia-colunas { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 1.5rem; align-items: start; }
+@media (max-width: 991px) { .cadastros .guia-colunas { grid-template-columns: minmax(0, 1fr); } }
+
+/* Cores da situação de cada cadastro */
+.cadastros .situacao-ok { color: #157347; }
+.cadastros .situacao-atencao { color: #8a5d00; }
+.cadastros .situacao-vazio { color: #6c757d; }
+.cadastros .situacao-info { color: #1f5f8b; }
+
+/* Período atual */
+.cadastros .periodo-atual {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem;
+  background: #fff; border: 1px solid var(--site-borda); border-top: 4px solid var(--if-verde);
+  border-radius: var(--site-raio); box-shadow: var(--site-sombra);
+  padding: 1rem 1.25rem; margin-bottom: 1.75rem;
+}
+.cadastros .periodo-info { flex: 1 1 14rem; }
+.cadastros .periodo-rotulo {
+  font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--site-texto-suave);
+}
+.cadastros .periodo-nome {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
+  font-size: 1.375rem; font-weight: 600; margin: .1rem 0 .25rem; padding: 0;
+}
+.cadastros .periodo-datas { margin: 0; padding: 0; color: #495057; font-size: .875rem; }
+.cadastros .periodo-datas .bi { margin-right: .25rem; }
+.cadastros .periodo-progresso { flex: 1 1 12rem; display: flex; flex-direction: column; gap: .35rem; font-size: .875rem; }
+.cadastros .periodo-progresso label { font-weight: 600; color: var(--site-texto); padding: 0; float: none; width: auto; }
+.cadastros .periodo-progresso progress { width: 100%; height: .6rem; accent-color: var(--if-verde); }
+.cadastros .periodo-vazio { display: flex; align-items: center; gap: .5rem; margin: 0; padding: 0; color: #495057; }
+.cadastros .selo { display: inline-block; font-size: .75rem; font-weight: 600; padding: .2rem .6rem; border-radius: 999px; }
+.cadastros .selo-aberto { background: #d1e7dd; color: #0a3622; }
+.cadastros .selo-agendado { background: #cfe2ff; color: #052c65; }
+.cadastros .selo-encerrado { background: #e9ecef; color: #495057; }
+
+/* Etapas e passos */
+.cadastros .etapa { margin-bottom: 1.75rem; }
+.cadastros .etapa-titulo {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .6rem;
+  font-size: 1.25rem; font-weight: 600; color: var(--site-texto);
+  margin: 0 0 .2rem; padding: 0; background: none; border: 0; text-transform: none;
+}
+.cadastros .etapa-rotulo {
+  background: var(--if-verde); color: #fff; font-size: .75rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .04em; padding: .25rem .6rem; border-radius: 999px;
+}
+.cadastros .etapa-descricao { color: var(--site-texto-suave); margin: 0 0 .85rem; padding: 0; }
+
+.cadastros .passos { display: grid; gap: .75rem; }
+.cadastros .passo {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .5rem 1rem; align-items: center;
+  background: #fff; border: 1px solid var(--site-borda); border-left: 4px solid var(--cor-situacao, #adb5bd);
+  border-radius: var(--site-raio); box-shadow: var(--site-sombra); padding: 1rem 1.25rem;
+}
+.cadastros .passo-ok { --cor-situacao: #1b7a33; }
+.cadastros .passo-atencao { --cor-situacao: #d39e00; }
+.cadastros .passo-vazio { --cor-situacao: #adb5bd; }
+.cadastros .passo-info { --cor-situacao: #3d8bc9; }
+.cadastros .passo-numero {
+  display: grid; place-items: center; align-self: start;
+  width: 2.25rem; height: 2.25rem; border-radius: 50%;
+  background: var(--if-verde-claro); color: var(--if-verde-escuro); font-weight: 700; font-size: 1rem;
+}
+.cadastros .passo-ok .passo-numero { background: var(--if-verde); color: #fff; }
+.cadastros .passo-titulo {
+  display: flex; align-items: center; gap: .45rem;
+  font-size: 1.0625rem; font-weight: 600; color: var(--site-texto); margin: 0 0 .15rem;
+}
+.cadastros .passo-titulo .bi { color: var(--if-verde); }
+.cadastros .passo-titulo a:link, .cadastros .passo-titulo a:visited { color: var(--site-texto); }
+.cadastros .passo-titulo a:hover, .cadastros .passo-titulo a:focus { color: var(--if-verde); text-decoration: underline; }
+.cadastros .passo-resumo { margin: 0 0 .4rem; padding: 0; color: #495057; line-height: 1.45; }
+.cadastros .passo-situacao {
+  display: flex; align-items: flex-start; gap: .4rem;
+  margin: 0; padding: 0; font-size: .875rem; font-weight: 500; line-height: 1.4;
+}
+.cadastros .passo-situacao .bi { margin-top: .1rem; }
+.cadastros .passo-acoes { display: flex; flex-direction: column; gap: .4rem; }
+@media (max-width: 575px) {
+  .cadastros .passo { grid-template-columns: auto minmax(0, 1fr); padding: 1rem; }
+  .cadastros .passo-acoes { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; }
+  .cadastros .passo-acoes .botao-guia { flex: 1 1 auto; }
+}
+
+.cadastros a.botao-guia:link, .cadastros a.botao-guia:visited {
+  display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+  background: var(--if-verde); color: #fff; border: 1px solid var(--if-verde); border-radius: .375rem;
+  padding: .45rem .9rem; font-size: .875rem; font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+.cadastros a.botao-guia:hover, .cadastros a.botao-guia:focus {
+  background: var(--if-verde-escuro); border-color: var(--if-verde-escuro); color: #fff;
+}
+.cadastros a.botao-guia-claro:link, .cadastros a.botao-guia-claro:visited { background: #fff; color: var(--if-verde); }
+.cadastros a.botao-guia-claro:hover, .cadastros a.botao-guia-claro:focus {
+  background: var(--if-verde-claro); border-color: var(--if-verde); color: var(--if-verde-escuro);
+}
+
+.cadastros .outros-cadastros { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; margin: 0; padding: 0; }
+.cadastros .outros-cadastros li { list-style: none; padding: 0; }
+.cadastros .outros-cadastros a:link, .cadastros .outros-cadastros a:visited {
+  display: inline-block; background: #fff; border: 1px solid var(--site-borda); border-radius: .375rem; padding: .4rem .8rem;
+}
+
+/* Coluna da direita: dicas e últimas alterações */
+.cadastros .cartao-lateral {
+  background: #fff; border: 1px solid var(--site-borda); border-radius: var(--site-raio);
+  box-shadow: var(--site-sombra); margin-bottom: 1.25rem; overflow: hidden;
+}
+.cadastros .cartao-lateral h2 {
+  display: flex; align-items: center; gap: .45rem; margin: 0; padding: .75rem 1rem;
+  background: var(--if-verde-claro); color: var(--if-verde-escuro); border-bottom: 1px solid var(--site-borda);
+  font-size: .9375rem; font-weight: 600; text-transform: none;
+}
+.cadastros .dicas, .cadastros .historico { list-style: none; margin: 0; padding: .35rem 1rem; }
+.cadastros .dicas li, .cadastros .historico li {
+  list-style: none; display: flex; align-items: flex-start; gap: .6rem;
+  padding: .55rem 0; border-bottom: 1px solid #eef1ef; font-size: .875rem; line-height: 1.45;
+}
+.cadastros .dicas li:last-child, .cadastros .historico li:last-child { border-bottom: 0; }
+.cadastros .dicas .bi, .cadastros .historico .bi { flex: none; margin-top: .1rem; color: var(--if-verde); }
+.cadastros .historico li > div { min-width: 0; overflow-wrap: anywhere; }
+.cadastros .historico small { display: block; color: var(--site-texto-suave); font-size: .8125rem; }
+.cadastros .historico-vazio { margin: 0; padding: .9rem 1rem; color: var(--site-texto-suave); font-size: .875rem; }
+
+/* --- Rodapé (igual ao do site) ---------------------------------------------- */
+.cadastros #footer {
+  background: #fff; border-top: 1px solid #dee2e6;
+  color: var(--site-texto-suave); font-size: .875rem; text-align: center; padding: 1rem .75rem;
+}

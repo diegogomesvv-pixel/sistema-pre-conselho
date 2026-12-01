@@ -1,0 +1,243 @@
+/* Cores inspiradas na identidade dos Institutos Federais, escurecidas para manter contraste. */
+:root {
+  --if-verde: #1b7a33;
+  --if-verde-escuro: #145c27;
+  --if-verde-mais-escuro: #0f4a1f;
+  --if-verde-claro: #e8f4eb;
+  --bs-link-color-rgb: 27, 122, 51;
+  --bs-link-hover-color-rgb: 20, 92, 39;
+  --bs-body-bg: #f4f6f5;
+}
+
+body { background: var(--bs-body-bg); }
+
+.navbar-if { background: var(--if-verde); }
+.navbar-if .nav-link { color: rgba(255, 255, 255, .9); }
+.navbar-if .nav-link:hover, .navbar-if .nav-link:focus { color: #fff; }
+
+.btn-primary {
+  --bs-btn-bg: var(--if-verde);
+  --bs-btn-border-color: var(--if-verde);
+  --bs-btn-hover-bg: var(--if-verde-escuro);
+  --bs-btn-hover-border-color: var(--if-verde-escuro);
+  --bs-btn-active-bg: var(--if-verde-mais-escuro);
+  --bs-btn-active-border-color: var(--if-verde-mais-escuro);
+  --bs-btn-disabled-bg: var(--if-verde);
+  --bs-btn-disabled-border-color: var(--if-verde);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--if-verde);
+  --bs-btn-border-color: var(--if-verde);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--if-verde);
+  --bs-btn-hover-border-color: var(--if-verde);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--if-verde);
+  --bs-btn-active-border-color: var(--if-verde);
+}
+
+.form-check-input:checked { background-color: var(--if-verde); border-color: var(--if-verde); }
+.form-control:focus, .form-select:focus, .btn-check:focus-visible + .btn {
+  border-color: var(--if-verde);
+  box-shadow: 0 0 0 .2rem rgba(27, 122, 51, .25);
+}
+
+.text-if { color: var(--if-verde); }
+.bg-if-claro { background: var(--if-verde-claro); }
+
+/* --- Tela de login ------------------------------------------------------- */
+.tela-entrar {
+  --entrar-fundo: #0c3a2a;
+  --entrar-fundo-2: #0f4a34;
+  --entrar-destaque: #2fd27a;
+  --entrar-destaque-escuro: #22b866;
+  --entrar-texto-claro: #d8f3e3;
+  min-height: 100vh;
+  background: linear-gradient(135deg, var(--entrar-fundo) 0%, var(--entrar-fundo-2) 100%);
+  overflow-x: hidden;
+}
+
+.entrar-fundo { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.entrar-fundo .forma {
+  position: absolute;
+  border-radius: 2.5rem;
+  border: 3px solid rgba(47, 210, 122, .14);
+}
+.entrar-fundo .forma-1 { width: 28rem; height: 28rem; top: -9rem; left: 38%; background: rgba(255, 255, 255, .035); border: 0; transform: rotate(-22deg); }
+.entrar-fundo .forma-2 { width: 14rem; height: 14rem; top: 38%; left: 30%; }
+.entrar-fundo .forma-3 { width: 9rem; height: 9rem; bottom: 10%; left: 52%; transform: rotate(-24deg); }
+.entrar-fundo .forma-4 { width: 22rem; height: 22rem; bottom: -8rem; left: -6rem; background: rgba(0, 0, 0, .12); border: 0; transform: rotate(18deg); }
+
+.entrar-conteudo { position: relative; z-index: 1; }
+
+.entrar-marca { display: flex; align-items: center; gap: .75rem; color: #fff; margin-bottom: 2rem; }
+.entrar-marca strong { font-size: 1.35rem; letter-spacing: .01em; }
+.entrar-marca small { color: var(--entrar-texto-claro); opacity: .85; }
+.entrar-marca-icone {
+  display: grid; place-items: center;
+  width: 3.25rem; height: 3.25rem;
+  border-radius: 1rem;
+  background: var(--entrar-destaque);
+  color: #04301a;
+  font-size: 1.6rem;
+}
+
+.entrar-titulo {
+  color: var(--entrar-destaque);
+  font-weight: 300;
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.35rem);
+  line-height: 1.3;
+  max-width: 30rem;
+}
+
+.entrar-lista { list-style: none; padding: 0; margin: 2rem 0 0; color: var(--entrar-texto-claro); }
+.entrar-lista li { display: flex; gap: .75rem; align-items: center; margin-bottom: .9rem; }
+.entrar-lista i {
+  display: grid; place-items: center; flex: none;
+  width: 2.25rem; height: 2.25rem;
+  border-radius: .75rem;
+  background: rgba(255, 255, 255, .08);
+  color: var(--entrar-destaque);
+}
+
+/* Cartão branco com uma moldura deslocada atrás */
+.entrar-cartao-moldura { position: relative; max-width: 30rem; margin: 0 auto; }
+.entrar-cartao-moldura::after {
+  content: '';
+  position: absolute;
+  inset: 3rem -1.5rem -3rem 3rem;
+  border: 4px solid rgba(47, 210, 122, .45);
+  border-radius: 2rem;
+  z-index: -1;
+}
+.entrar-cartao {
+  background: #fff;
+  border-radius: 2rem;
+  padding: 2.5rem 2.25rem 2rem;
+  box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, .25);
+}
+.entrar-cartao-titulo { font-weight: 700; font-size: 2.25rem; color: #0c3a2a; margin-bottom: 1.75rem; }
+.entrar-selo {
+  font-size: .8rem; font-weight: 500; vertical-align: middle;
+  background: #e3efe8; color: #2f5e46;
+}
+
+.entrar-cartao .form-label { font-size: .9rem; margin-bottom: .35rem; color: #24382e; }
+.entrar-cartao .form-control {
+  background: #eef4f0;
+  border: 0;
+  border-bottom: 2px solid #b9cdc1;
+  border-radius: .35rem .35rem 0 0;
+  padding: .7rem .8rem;
+}
+.entrar-cartao .form-control:focus { background: #e6f2ea; border-bottom-color: var(--if-verde); box-shadow: none; }
+.entrar-olho {
+  background: #eef4f0;
+  border: 0;
+  border-bottom: 2px solid #b9cdc1;
+  border-radius: 0 .35rem 0 0 !important;
+  color: #24382e;
+}
+.entrar-olho:hover, .entrar-olho:focus-visible { background: #e1ede5; color: #0c3a2a; }
+
+.entrar-botao {
+  background: var(--entrar-destaque);
+  color: #04301a;
+  font-weight: 600;
+  border: 0;
+  border-radius: 999px;
+  padding: .75rem 1rem;
+}
+.entrar-botao:hover, .entrar-botao:focus-visible { background: var(--entrar-destaque-escuro); color: #04301a; }
+.entrar-botao:focus-visible { outline: 3px solid #0c3a2a; outline-offset: 2px; }
+
+.entrar-aviso {
+  margin: 1.25rem 0 0;
+  padding: .65rem .8rem;
+  border-radius: .75rem;
+  background: #f3f8f5;
+  color: #2f5e46;
+  font-size: .82rem;
+}
+
+@media (max-width: 991.98px) {
+  .entrar-marca { margin-bottom: 1rem; }
+  .entrar-titulo { margin-bottom: 0; }
+  .entrar-cartao-moldura::after { display: none; }
+  .entrar-fundo .forma-2, .entrar-fundo .forma-3 { display: none; }
+}
+@media (max-width: 575.98px) {
+  .entrar-cartao { padding: 2rem 1.35rem 1.5rem; border-radius: 1.5rem; }
+  .entrar-cartao-titulo { font-size: 1.85rem; }
+}
+
+/* Cartões e números do painel */
+.card { border-color: #dfe5e1; }
+.numero-grande { font-size: 2rem; font-weight: 700; line-height: 1; }
+
+/* Ficha do líder: pergunta Sim/Não e lista de problemas */
+.pergunta-principal { border-left: .35rem solid var(--if-verde); }
+.opcoes-sim-nao .btn { min-width: 8rem; }
+.btn-check:checked + .btn-outline-success { color: #fff; }
+.cartao-problema > .card-header { background: #fdf3f3; border-bottom-color: #f1d6d6; }
+.campo-invalido .form-control, .campo-invalido .form-select,
+.campo-invalido .opcoes-sim-nao .btn { border-color: var(--bs-danger); }
+.campo-invalido .form-label, .campo-invalido legend { color: var(--bs-danger); }
+
+.barra-acoes {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  background: rgba(255, 255, 255, .96);
+  border-top: 1px solid #dfe5e1;
+  backdrop-filter: blur(4px);
+}
+
+/* Planilha: a tabela que mostra o TXT da ficha com cara de planilha */
+.planilha-moldura {
+  background: #fff;
+  border: 1px solid #cfd8d2;
+  border-radius: .5rem;
+  overflow: hidden;
+  box-shadow: 0 .125rem .25rem rgba(0, 0, 0, .05);
+}
+.planilha { --bs-table-bg: #fff; font-size: .925rem; }
+.planilha > :not(caption) > * > * { border: 1px solid #e1e7e3; padding: .55rem .7rem; vertical-align: top; }
+.planilha tr > :first-child { border-left: 0; }
+.planilha tr > :last-child { border-right: 0; }
+.planilha tbody tr:last-child > * { border-bottom: 0; }
+.planilha thead th {
+  --bs-table-bg: var(--if-verde);
+  color: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+  border-color: var(--if-verde-escuro);
+  border-top: 0;
+}
+.planilha tbody tr:hover > * { --bs-table-bg: #f3f8f4; }
+.planilha .col-num { width: 3.25rem; text-align: center; color: #5c6b62; background: #f6f8f7; font-variant-numeric: tabular-nums; }
+.planilha thead .col-num { color: #fff; background: var(--if-verde); }
+.planilha .col-turma, .planilha .col-professor { white-space: nowrap; font-weight: 500; }
+.planilha .col-disciplina { color: #4b5a51; }
+.planilha .col-problema { min-width: 16rem; white-space: pre-line; }
+.selo-geral {
+  display: inline-block;
+  padding: .1rem .5rem;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #3730a3;
+  font-size: .82rem;
+  font-weight: 500;
+}
+
+/* Impressão / salvar em PDF */
+@media print {
+  body { background: #fff; }
+  .card { break-inside: avoid; border-color: #bbb; }
+  a { text-decoration: none; color: inherit; }
+  .badge { border: 1px solid #999; }
+  .planilha thead th { color: #000; background: #e8f4eb !important; }
+  .planilha tr { break-inside: avoid; }
+  .planilha .col-turma, .planilha .col-professor { white-space: normal; }
+}
